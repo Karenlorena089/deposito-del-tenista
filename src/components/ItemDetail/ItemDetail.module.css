@@ -1,0 +1,106 @@
+.section {
+  padding: 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.volver {
+  display: inline-block;
+  margin-bottom: 24px;
+  font-size: 1rem;
+  border-bottom: 1px solid black;
+}
+
+.volver:hover {
+  opacity: 0.6;
+}
+
+.contenido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+.imagen {
+  width: 350px;
+  height: 350px;
+  object-fit: contain;
+  border: 2px solid black;
+}
+
+.info {
+  flex: 1;
+  min-width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.categoria {
+  font-size: 0.9rem;
+  color: #666;
+  font-family: "Open Sans", sans-serif;
+  letter-spacing: 2px;
+}
+
+.nombre {
+  font-size: 2rem;
+}
+
+.descripcion {
+  font-family: "Open Sans", sans-serif;
+  font-size: 1rem;
+  color: #444;
+}
+
+.precio {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.cantidadRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.btnCantidad {
+  width: 36px;
+  height: 36px;
+  border: 2px solid black;
+  background: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.btnCantidad:hover {
+  background: #f0f0f0;
+}
+
+.cantidadNum {
+  font-size: 1.2rem;
+  min-width: 24px;
+  text-align: center;
+}
+
+.btnAgregar {
+  padding: 12px 24px;
+  background: black;
+  color: white;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  margin-top: 8px;
+  align-self: flex-start;
+}
+
+.btnAgregar:hover {
+  background: #333;
+}
+
+.mensaje {
+  padding: 2rem;
+  font-size: 1.1rem;
+}

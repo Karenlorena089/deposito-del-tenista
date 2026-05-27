@@ -1,0 +1,60 @@
+.footer {
+  background-color: rgb(15, 15, 15);
+  color: white;
+  padding: 2rem;
+  margin-top: 40px;
+}
+
+.equipo {
+  margin-bottom: 30px;
+}
+
+.equipoTitulo {
+  text-align: center;
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  color: white;
+}
+
+.equipoGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.personaCard {
+  border: 2px solid white;
+  padding: 20px;
+  width: 200px;
+  text-align: center;
+}
+
+.personaNombre {
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+}
+
+.personaRol {
+  color: #aaa;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+  font-family: "Open Sans", sans-serif;
+}
+
+.personaDesc {
+  font-size: 0.85rem;
+  color: #888;
+  font-family: "Open Sans", sans-serif;
+}
+
+.copyright {
+  text-align: center;
+  border-top: 1px solid #333;
+  padding-top: 20px;
+}
+
+.copyright p {
+  color: white;
+  font-size: 1rem;
+}
