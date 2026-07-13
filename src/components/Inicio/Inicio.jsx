@@ -1,4 +1,5 @@
 import React from 'react'
+import { Helmet } from 'react-helmet-async'
 import styles from './Inicio.module.css'
 
 const comentarios = [
@@ -22,6 +23,11 @@ const comentarios = [
 function Inicio() {
   return (
     <>
+      <Helmet>
+        <title>Depósito del Tenista | Inicio</title>
+        <meta name="description" content="Tienda de raquetas, bolsos y zapatillas de tenis." />
+      </Helmet>
+
       {/* Hero image */}
       <section className={styles.heroSection}>
         <div className={styles.heroContainer}>

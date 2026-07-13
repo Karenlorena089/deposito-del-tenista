@@ -1,82 +1,72 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { Container, Button } from 'react-bootstrap'
+import { Helmet } from 'react-helmet-async'
+import { FaTrash } from 'react-icons/fa'
 import { useCart } from '../../context/CartContext'
 import styles from './Cart.module.css'
 
 function Cart() {
   const { cart, modifyQuantity, removeFromCart, clearCart, getCartTotal } = useCart()
 
-  if (cart.length === 0) {
-    return (
-      <section className={styles.section}>
-        <h2 className={styles.titulo}>Mi Carrito</h2>
+  return (
+    <Container className={styles.section}>
+      <Helmet>
+        <title>Depósito del Tenista | Carrito</title>
+      </Helmet>
+
+      <h2 className={styles.titulo}>Mi Carrito</h2>
+
+      {cart.length === 0 ? (
         <div id="carrito-container" className={styles.contenedor}>
           <p className={styles.carritoVacio}>El carrito está vacío</p>
-          <Link to="/productos" className={styles.btnSeguir}>
+          <Button as={Link} to="/productos" variant="dark">
             Ver productos
-          </Link>
+          </Button>
         </div>
-      </section>
-    )
-  }
+      ) : (
+        <div id="carrito-container" className={styles.contenedor}>
+          <div id="carrito-items" className={styles.items}>
+            {cart.map((item) => (
+              <div key={item.id} className={styles.item}>
+                <img src={item.imagen} alt={item.nombre} className={styles.itemImg} />
 
-  return (
-    <section className={styles.section}>
-      <h2 className={styles.titulo}>Mi Carrito</h2>
-      <div id="carrito-container" className={styles.contenedor}>
+                <div className={styles.itemInfo}>
+                  <p><strong>{item.nombre}</strong></p>
+                  <p className={styles.itemPrecio}>
+                    ${item.precio.toLocaleString('es-AR')} x {item.quantity}
+                  </p>
+                </div>
 
-        <div id="carrito-items" className={styles.items}>
-          {cart.map(item => (
-            <div key={item.id} className={styles.item}>
-              <img src={item.imagen} alt={item.nombre} className={styles.itemImg} />
-
-              <div className={styles.itemInfo}>
-                <p><strong>{item.nombre}</strong></p>
-                <p className={styles.itemPrecio}>
-                  ${item.precio.toLocaleString('es-AR')} x {item.quantity}
-                </p>
+                <div className={styles.itemAcciones}>
+                  <Button variant="outline-dark" size="sm" onClick={() => modifyQuantity(item.id, -1)}>-</Button>
+                  <span className="mx-2">{item.quantity}</span>
+                  <Button variant="outline-dark" size="sm" onClick={() => modifyQuantity(item.id, 1)}>+</Button>
+                  <Button
+                    variant="outline-danger"
+                    size="sm"
+                    className="ms-2"
+                    onClick={() => removeFromCart(item.id)}
+                    aria-label={`Eliminar ${item.nombre} del carrito`}
+                  >
+                    <FaTrash />
+                  </Button>
+                </div>
               </div>
+            ))}
+          </div>
 
-              <div className={styles.itemAcciones}>
-                <button
-                  className={styles.btnPeq}
-                  onClick={() => modifyQuantity(item.id, -1)}
-                >
-                  -
-                </button>
-                <span>{item.quantity}</span>
-                <button
-                  className={styles.btnPeq}
-                  onClick={() => modifyQuantity(item.id, 1)}
-                >
-                  +
-                </button>
-                <button
-                  className={styles.btnEliminar}
-                  onClick={() => removeFromCart(item.id)}
-                >
-                  🗑
-                </button>
-              </div>
-            </div>
-          ))}
+          <div id="carrito-total" className={styles.total}>
+            <p>
+              <strong>Total: ${getCartTotal().toLocaleString('es-AR')}</strong>
+            </p>
+            <Button id="btn-vaciar-carrito" variant="dark" onClick={clearCart}>
+              Vaciar carrito
+            </Button>
+          </div>
         </div>
-
-        <div id="carrito-total" className={styles.total}>
-          <p>
-            <strong>Total: ${getCartTotal().toLocaleString('es-AR')}</strong>
-          </p>
-          <button
-            id="btn-vaciar-carrito"
-            className={styles.btnVaciar}
-            onClick={clearCart}
-          >
-            Vaciar carrito
-          </button>
-        </div>
-
-      </div>
-    </section>
+      )}
+    </Container>
   )
 }
 

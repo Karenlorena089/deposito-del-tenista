@@ -1,66 +1,94 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { Container, Row, Col, Button, Spinner, Alert } from 'react-bootstrap'
+import { Helmet } from 'react-helmet-async'
+import { doc, getDoc } from 'firebase/firestore'
+import { db } from '../../firebase/config'
 import { useCart } from '../../context/CartContext'
 import styles from './ItemDetail.module.css'
 
 function ItemDetail() {
-  const { id }                      = useParams()
-  const [producto, setProducto]     = useState(null)
-  const [cargando, setCargando]     = useState(true)
-  const [cantidad, setCantidad]     = useState(1)
-  const { addToCart }               = useCart()
+  const { id } = useParams()
+  const [producto, setProducto] = useState(null)
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState(null)
+  const [cantidad, setCantidad] = useState(1)
+  const { addToCart } = useCart()
 
   useEffect(() => {
-    fetch('/data/productos.json')
-      .then(res => res.json())
-      .then(datos => {
-        const encontrado = datos.find(p => p.id === parseInt(id))
-        setProducto(encontrado || null)
-      })
-      .catch(err => console.error('Error al cargar producto:', err))
-      .finally(() => setCargando(false))
+    const obtenerProducto = async () => {
+      setCargando(true)
+      setError(null)
+      try {
+        const docRef = doc(db, 'productos', id)
+        const docSnap = await getDoc(docRef)
+        if (docSnap.exists()) {
+          setProducto({ ...docSnap.data(), id: docSnap.id })
+        } else {
+          setProducto(null)
+        }
+      } catch (err) {
+        console.error('Error al cargar producto:', err)
+        setError('No se pudo cargar el producto.')
+      } finally {
+        setCargando(false)
+      }
+    }
+    obtenerProducto()
   }, [id])
 
-  const incrementar = () => setCantidad(prev => prev + 1)
-  const decrementar = () => setCantidad(prev => (prev > 1 ? prev - 1 : 1))
+  const incrementar = () => setCantidad((prev) => prev + 1)
+  const decrementar = () => setCantidad((prev) => (prev > 1 ? prev - 1 : 1))
 
   const handleAgregarAlCarrito = () => {
     addToCart(producto, cantidad)
-    alert(`¡Agregaste ${cantidad} unidad(es) de ${producto.nombre} al carrito!`)
   }
 
-  if (cargando)  return <p className={styles.mensaje}>Cargando producto...</p>
-  if (!producto) return <p className={styles.mensaje}>Producto no encontrado.</p>
+  if (cargando) {
+    return (
+      <div className="d-flex justify-content-center my-5">
+        <Spinner animation="border" role="status">
+          <span className="visually-hidden">Cargando...</span>
+        </Spinner>
+      </div>
+    )
+  }
+
+  if (error) return <Container className="my-5"><Alert variant="danger">{error}</Alert></Container>
+  if (!producto) return <Container className="my-5"><Alert variant="warning">Producto no encontrado.</Alert></Container>
 
   return (
-    <section className={styles.section}>
+    <Container className={`${styles.section} my-4`}>
+      <Helmet>
+        <title>Depósito del Tenista | {producto.nombre}</title>
+        <meta name="description" content={`Detalles y precio de ${producto.nombre}.`} />
+      </Helmet>
+
       <Link to="/productos" className={styles.volver}>← Volver a productos</Link>
 
-      <div className={styles.contenido}>
-        <img
-          src={producto.imagen}
-          alt={producto.nombre}
-          className={styles.imagen}
-        />
+      <Row className="mt-3">
+        <Col md={6}>
+          <img src={producto.imagen} alt={producto.nombre} className="img-fluid rounded" />
+        </Col>
+        <Col md={6}>
+          <p className="text-muted text-uppercase mb-1">{producto.categoria}</p>
+          <h2>{producto.nombre}</h2>
+          <p>{producto.descripcion}</p>
+          <p className="fs-4 fw-bold">${producto.precio?.toLocaleString('es-AR')} ARS</p>
+          <p className="text-muted">Stock disponible: {producto.stock ?? '—'}</p>
 
-        <div className={styles.info}>
-          <p className={styles.categoria}>{producto.categoria.toUpperCase()}</p>
-          <h2 className={styles.nombre}>{producto.nombre}</h2>
-          <p className={styles.descripcion}>{producto.descripcion}</p>
-          <p className={styles.precio}>${producto.precio.toLocaleString('es-AR')} ARS</p>
-
-          <div className={styles.cantidadRow}>
-            <button className={styles.btnCantidad} onClick={decrementar}>-</button>
-            <span className={styles.cantidadNum}>{cantidad}</span>
-            <button className={styles.btnCantidad} onClick={incrementar}>+</button>
+          <div className="d-flex align-items-center gap-3 mb-3">
+            <Button variant="outline-dark" onClick={decrementar}>-</Button>
+            <span className="fs-5">{cantidad}</span>
+            <Button variant="outline-dark" onClick={incrementar}>+</Button>
           </div>
 
-          <button className={styles.btnAgregar} onClick={handleAgregarAlCarrito}>
+          <Button variant="dark" onClick={handleAgregarAlCarrito}>
             Agregar al carrito
-          </button>
-        </div>
-      </div>
-    </section>
+          </Button>
+        </Col>
+      </Row>
+    </Container>
   )
 }
 
